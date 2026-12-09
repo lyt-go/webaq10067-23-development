@@ -61,6 +61,45 @@ npm run build
 | 性能基线 | `baseline` | 性能基线 | 基线版本、测量指标、基线数值 |
 | 对比分析 | `compare` | 对比分析 | 基准剖面、目标剖面、差异比率 |
 
+## 捆包检查清单与批量浏览器复验
+
+拆包分片原有的「批量确认」只流转登记状态；新增的**捆包检查清单**（导航「捆包检查清单」，
+路由 `/checklist`，同时内嵌在「拆包分片」「资源捆包」工作台底部）把浏览器实际访问证据落到清单：
+
+- **清单入口按生产发布生成**：每个发布包含 `工作台首开`（打开 `/chunk` 核对四条分片记录并采集
+  工作台脚本传输）、`图册首开`（打开根目录夹具 `desk.html`，真实点击 `#open` 触发 `profile.js`
+  动态导入）、以及每个分片的 `分片展开`（在图册中点击对应「展开分片」，触发 `shard.js` 并渲染详情）。
+- **领用（claim）**：现场复核人填写姓名后，可逐条「领用」、勾选「领用所选」，或用发布分组上的
+  「一键领用：图册首开 + 展开」把同一次复查的两项绑到**同一张领用单**（`CLM-*`）。
+- **批量浏览器复验**：执行器在页面内挂同源离屏 iframe 真实访问上述入口、真实点击与动态导入，
+  从 iframe 的 `PerformanceResourceTiming` 采集每条脚本的 URL、传输/编码字节、耗时与状态，
+  并校验渲染内容（四条记录、北坡/山脊/东谷、分片详情或空白错误）。每次执行生成追加式请求
+  `REQ-*`，证据随请求持久化。
+- **同一次领用的辨别**：已通过的首开冻结原请求与证据，标记「可照常交付」，批量时默认跳过、
+  不重复执行；失败的展开可点「原单重测」，在**同一领用单**下追加新请求（attemptNo 递增，
+  `claimId` 不变）。点「退回领用」后条目回到待领用，再次执行会被拒绝，必须**重新领用**
+  （生成新领用单）。
+- **多发布并发隔离**：同一复查可「登记生产发布」（如 1.2.1 原发布与 1.2.2 下一版）。
+  条目 id 与请求作用域键都含 `releaseId`，即使两个发布的入口路径完全相同
+  （`/desk.html`、`/desk.html?shard=CHUN-0002`），也是不同条目、不同请求号；下一版的并发
+  复验不会替换或串写之前已领取的实际请求（请求记录只追加，条目只保存指针）。
+- **证据复查**：每行「复查证据」打开证据弹窗，可切换该入口的每一次尝试，查看访问校验、
+  原始脚本传输表与渲染文本；已跑完的工作台首开在任何后续操作后仍可复查它原来的脚本传输。
+
+持久化与自动化接缝：
+
+- 清单数据在浏览器 `localStorage` 键 `perf-profile-desk:checklist-v1`（与登记数据
+  `perf-profile-desk:entries` 分离）；重置清单可清该键或调用门面 `reset()`。
+- 图册分片故障门控键为 `perf-profile-desk:shard-health`，值形如
+  `{"REL-CURRENT::CHUN-0002":"down"}`（也支持 `window.__SHARD_HEALTH__`）；
+  `down` 时展开真实抛错并呈现 `[data-shard-error]`，恢复 `up` 后新复验（全新 iframe）即成功。
+- 浏览器控制台或外部脚本可使用稳定门面 `window.__BUNDLE_CHECKLIST__`
+  （别名 `window.__REVERIFY__`）：`load / reset / sync / registerRelease / claim /
+  releaseItem / releaseClaim / runItem / batchReverify / retryItem / getAttempts / getItem /
+  getRequest / getEvidence / setShardHealth / clearShardFaults / setExecutor`。
+  服务层位于 `src/api/checklist-service.ts` 与 `src/api/browser-verifier.ts`，
+  领域规则在 `src/domain/reverify.ts`，界面在 `src/components/ReverifyChecklist.vue`。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

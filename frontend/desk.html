@@ -1,3 +1,38 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场路线图册</title></head>
-<body><nav><a href="/">返回工作台</a></nav><main><h1>现场路线图册</h1><p>北岭步道 · 三段观察路线</p><button id="open">查看沿线剖面</button><section id="profile" aria-live="polite"></section></main><script type="module" src="./desk.js"></script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>现场路线图册</title>
+    <style>
+      body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f8fb; color: #1f2937; margin: 0; }
+      nav { padding: 12px 20px; background: #101828; }
+      nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; }
+      main { max-width: 860px; margin: 24px auto; padding: 0 20px 48px; }
+      h1 { font-size: 26px; margin: 0 0 6px; }
+      #open, .shard-expand-btn { border: 1px solid #1f6feb; background: #1f6feb; color: #fff; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; margin: 8px 0; }
+      .shard-expand-btn { background: #fff; color: #1f6feb; border-color: #9db8ef; padding: 4px 12px; margin-left: 10px; min-height: 32px; }
+      #profile ol { background: #fff; border: 1px solid #d8dee6; border-radius: 10px; padding: 12px 12px 12px 34px; }
+      #profile li { padding: 8px 4px; border-bottom: 1px dashed #e2e8f0; font-size: 15px; }
+      #profile li:last-child { border-bottom: none; }
+      .shard-panel { margin: 8px 0 4px; }
+      .shard-target-entry { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #d8dee6; border-radius: 10px; }
+      [data-shard-detail="ok"] { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+      .shard-detail-title { display: block; color: #166534; margin-bottom: 6px; }
+      .shard-detail-dl { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+      .shard-detail-dl dt { color: #64748b; }
+      .shard-detail-dl dd { margin: 0; color: #1f2937; }
+      [data-shard-error="1"] { background: #fef2f2; border: 1px solid #fca5a5; color: #b42318; border-radius: 8px; padding: 10px 14px; margin-top: 8px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <nav><a href="/">返回工作台</a></nav>
+    <main>
+      <h1>现场路线图册</h1>
+      <p>北岭步道 · 三段观察路线</p>
+      <button id="open" type="button">查看沿线剖面</button>
+      <section id="profile" aria-live="polite"></section>
+    </main>
+    <script type="module" src="./desk.js"></script>
+  </body>
+</html>
